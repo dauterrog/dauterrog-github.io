@@ -142,7 +142,7 @@ a {
     grid-template-rows: repeat(6,1fr);
     background: #aaa59d;
 }
-.shelf i:nth-last-child(-n/**/+2) {
+.shelf i:nth-last-child(-n+2) {
     background: #656561;
 }
 .shelf-prices {
@@ -352,7 +352,10 @@ a {
 }
 /* Responsive tariff grid */
 header img {
-    height: auto;
+    width: min(100%, 900px);
+    height: auto !important;
+    aspect-ratio: 2048 / 682;
+    object-fit: contain;
 }
 main {
     max-width: 1440px;
@@ -374,9 +377,9 @@ main {
     padding: 6px 8px;
 }
 .tariff-grid .shelf-prices strong {
-    font-size: 24px;
+    font-size: clamp(18px, 2vw, 24px);
 }
-@media (max-width: 1099px) {
+@media (max-width: 959px) {
     .tariff-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -385,4 +388,11 @@ main {
     .tariff-grid {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+@media (min-width: 960px) and (max-width: 1150px) {
+    .tariff-grid article { padding: 12px; }
+    .tariff-grid .shelf-layout { gap: 6px; }
+    .tariff-grid .shelf { width: min(var(--w), 32%); }
+    .tariff-grid h3 { font-size: 23px; }
 }
