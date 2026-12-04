@@ -1,1 +1,319 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>АртТЕРАПИЯ.РФ — аренда полок</title><link rel="stylesheet" href="style.css"><header><img src="logo.png" alt="АртТЕРАПИЯ.РФ — Дофамин здесь"></header><main><section class="hero"><small>ПРОСТРАНСТВО ДЛЯ ТВОРЧЕСТВА</small><h1>Ваше творчество.<br>Наши полки.</h1><p>Размещайте свои изделия в нашем магазине.</p><a class="button" href="#apply">Оставить заявку</a></section><h2>Тарифы аренды</h2><div class="grid" id="cards"></div><section class="terms"><h2>Условия сотрудничества</h2><div class="grid"><article><strong>15%</strong><p>Комиссия с продаж</p></article><article><strong>4 недели</strong><p>Минимальный срок аренды</p></article></div><p>Количество продаж не ограничено. Фиксированные тарифы без скидок.</p></section><section id="apply" class="booking"><div class="booking-intro"><small>СТАНЬТЕ ЧАСТЬЮ АРТТЕРАПИИ</small><h2>Место для вашего творчества</h2><p>Выберите полку, рассчитайте стоимость и оставьте контакты для согласования аренды.</p></div><form id="form"><div class="booking-fields"><div class="step"><span>01</span><h3>Выберите формат</h3></div><div id="choices" class="choices"></div><select id="tariff" name="tariff" hidden aria-label="Тариф"></select><div class="step"><span>02</span><h3>Срок аренды</h3></div><div class="duration"><button type="button" id="minus" aria-label="Уменьшить срок">−</button><input id="weeks" name="weeks" type="number" min="4" max="520" value="4" required aria-label="Количество недель"><button type="button" id="plus" aria-label="Увеличить срок">+</button><span>недель</span></div><small>Минимальный срок — 4 недели</small><div class="step"><span>03</span><h3>Расскажите о себе</h3></div><div class="contact-grid"><label>Ваше имя<input name="name" placeholder="Как к вам обращаться" required maxlength="120"></label><label>Телефон или мессенджер<input name="contact" placeholder="+7 или @username" required maxlength="200"></label></div><label>Ваши товары<textarea name="products" placeholder="Что вы создаёте или продаёте?" required maxlength="2000"></textarea></label></div><aside class="booking-summary"><small>ВАША АРЕНДА</small><h3 id="summary-name"></h3><div class="summary-line"><span>Стоимость в неделю</span><b id="summary-rate"></b></div><div class="summary-line"><span>Срок аренды</span><b id="summary-weeks"></b></div><div class="summary-total"><span>Итого за аренду</span><p class="total" id="total" aria-live="polite"></p></div><p class="summary-note">Комиссия 15% удерживается отдельно с продаж. Заявка не является подтверждением бронирования.</p><button type="submit">Отправить заявку <span>→</span></button><p id="message" role="status"></p></aside></form></section></main><footer>АртТЕРАПИЯ.РФ · Дофамин здесь</footer><script src="config.js"></script><script src="site.js"></script></html>
+<!DOCTYPE html>
+<html lang="ru">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Аренда полок для мастеров и брендов — АртТЕРАПИЯ.РФ
+  </title>
+  <link href="style.css" rel="stylesheet"/>
+  <meta content="Аренда полок для handmade-изделий и локальных брендов в АртТЕРАПИИ: MINI от 200 ₽, STANDARD от 300 ₽ в неделю. От 4 недель, комиссия 15%. Оставьте заявку онлайн." name="description"/>
+  <meta content="index, follow" name="robots"/>
+  <link href="https://xn--80aaon8adboa9k.xn--p1ai/" rel="canonical"/>
+  <meta content="website" property="og:type"/>
+  <meta content="ru_RU" property="og:locale"/>
+  <meta content="АртТЕРАПИЯ.РФ" property="og:site_name"/>
+  <meta content="Аренда полок для мастеров и брендов — АртТЕРАПИЯ.РФ" property="og:title"/>
+  <meta content="Аренда полок для handmade-изделий и локальных брендов в АртТЕРАПИИ: MINI от 200 ₽, STANDARD от 300 ₽ в неделю. От 4 недель, комиссия 15%. Оставьте заявку онлайн." property="og:description"/>
+  <meta content="https://xn--80aaon8adboa9k.xn--p1ai/" property="og:url"/>
+  <meta content="https://xn--80aaon8adboa9k.xn--p1ai/logo.png" property="og:image"/>
+  <meta content="АртТЕРАПИЯ.РФ — Дофамин здесь" property="og:image:alt"/>
+  <meta content="summary_large_image" name="twitter:card"/>
+ </head>
+ <body>
+  <header>
+   <img alt="АртТЕРАПИЯ.РФ — Дофамин здесь" height="682" src="logo.png" width="2048"/>
+  </header>
+  <main>
+   <!-- Первый экран -->
+   <section class="hero">
+    <small>
+     ПРОСТРАНСТВО ДЛЯ ТВОРЧЕСТВА
+    </small>
+    <h1>
+     Аренда полок для вашего творчества
+    </h1>
+    <p>
+     Размещайте изделия ручной работы и товары локальных брендов в нашем магазине. Аренда от 4 недель.
+    </p>
+    <a class="button" href="#apply">
+     Оставить заявку
+    </a>
+   </section>
+   <h2>
+    Тарифы аренды
+   </h2>
+   <!-- Тарифы: статический HTML для индексации -->
+   <div aria-label="Тарифы аренды полок" class="grid tariff-grid" id="cards">
+    <article>
+     <h3>
+      MINI
+     </h3>
+     <p>
+      40 × 30 × 30 см
+     </p>
+     <div class="shelf-layout">
+      <div aria-hidden="true" class="shelf" style="--w:90px">
+       <i>
+       </i>
+       <i>
+       </i>
+       <i>
+       </i>
+       <i>
+       </i>
+       <i>
+       </i>
+       <i>
+       </i>
+      </div>
+      <div class="shelf-prices">
+       <div>
+        <strong>
+         250 ₽
+        </strong>
+        <small>
+         в неделю
+        </small>
+        <p>
+         4 верхние полки
+        </p>
+       </div>
+       <div>
+        <strong>
+         200 ₽
+        </strong>
+        <small>
+         в неделю
+        </small>
+        <p>
+         2 нижние полки
+        </p>
+       </div>
+      </div>
+     </div>
+    </article>
+    <article>
+     <h3>
+      STANDARD
+     </h3>
+     <p>
+      60 × 30 × 30 см
+     </p>
+     <div class="shelf-layout">
+      <div aria-hidden="true" class="shelf" style="--w:135px">
+       <i>
+       </i>
+       <i>
+       </i>
+       <i>
+       </i>
+       <i>
+       </i>
+       <i>
+       </i>
+       <i>
+       </i>
+      </div>
+      <div class="shelf-prices">
+       <div>
+        <strong>
+         350 ₽
+        </strong>
+        <small>
+         в неделю
+        </small>
+        <p>
+         4 верхние полки
+        </p>
+       </div>
+       <div>
+        <strong>
+         300 ₽
+        </strong>
+        <small>
+         в неделю
+        </small>
+        <p>
+         2 нижние полки
+        </p>
+       </div>
+      </div>
+     </div>
+    </article>
+    <article>
+     <h3>
+      Склад
+     </h3>
+     <p>
+      Запас товара в небольшой коробке
+     </p>
+     <strong>
+      150 ₽
+     </strong>
+     / неделя
+    </article>
+    <article>
+     <h3>
+      Один предмет
+     </h3>
+     <p>
+      Цена зависит от габаритов
+     </p>
+     <strong>
+      от 50 ₽
+     </strong>
+     / неделя
+    </article>
+   </div>
+   <!-- Условия сотрудничества -->
+   <section class="terms">
+    <h2>
+     Условия сотрудничества
+    </h2>
+    <div class="grid">
+     <article>
+      <strong>
+       15%
+      </strong>
+      <p>
+       Комиссия с продаж
+      </p>
+     </article>
+     <article>
+      <strong>
+       4 недели
+      </strong>
+      <p>
+       Минимальный срок аренды
+      </p>
+     </article>
+    </div>
+    <p>
+     Количество продаж не ограничено. Фиксированные тарифы без скидок.
+    </p>
+   </section>
+   <!-- Форма бронирования -->
+   <section class="booking" id="apply">
+    <div class="booking-intro">
+     <small>
+      СТАНЬТЕ ЧАСТЬЮ АРТТЕРАПИИ
+     </small>
+     <h2>
+      Место для вашего творчества
+     </h2>
+     <p>
+      Выберите полку, рассчитайте стоимость и оставьте контакты для согласования аренды.
+     </p>
+    </div>
+    <form id="form">
+     <div class="booking-fields">
+      <div class="step">
+       <span>
+        01
+       </span>
+       <h3>
+        Выберите формат
+       </h3>
+      </div>
+      <div class="choices" id="choices">
+      </div>
+      <select aria-label="Тариф" hidden="" id="tariff" name="tariff">
+      </select>
+      <div class="step">
+       <span>
+        02
+       </span>
+       <h3>
+        Срок аренды
+       </h3>
+      </div>
+      <div class="duration">
+       <button aria-label="Уменьшить срок" id="minus" type="button">
+        −
+       </button>
+       <input aria-label="Количество недель" id="weeks" max="520" min="4" name="weeks" required="" type="number" value="4"/>
+       <button aria-label="Увеличить срок" id="plus" type="button">
+        +
+       </button>
+       <span>
+        недель
+       </span>
+      </div>
+      <small>
+       Минимальный срок — 4 недели
+      </small>
+      <div class="step">
+       <span>
+        03
+       </span>
+       <h3>
+        Расскажите о себе
+       </h3>
+      </div>
+      <div class="contact-grid">
+       <label>
+        Ваше имя
+        <input maxlength="120" name="name" placeholder="Как к вам обращаться" required=""/>
+       </label>
+       <label>
+        Телефон или мессенджер
+        <input maxlength="200" name="contact" placeholder="+7 или @username" required=""/>
+       </label>
+      </div>
+      <label>
+       Ваши товары
+       <textarea maxlength="2000" name="products" placeholder="Что вы создаёте или продаёте?" required=""></textarea>
+      </label>
+     </div>
+     <aside class="booking-summary">
+      <small>
+       ВАША АРЕНДА
+      </small>
+      <h3 id="summary-name">
+      </h3>
+      <div class="summary-line">
+       <span>
+        Стоимость в неделю
+       </span>
+       <b id="summary-rate">
+       </b>
+      </div>
+      <div class="summary-line">
+       <span>
+        Срок аренды
+       </span>
+       <b id="summary-weeks">
+       </b>
+      </div>
+      <div class="summary-total">
+       <span>
+        Итого за аренду
+       </span>
+       <p aria-live="polite" class="total" id="total">
+       </p>
+      </div>
+      <p class="summary-note">
+       Комиссия 15% удерживается отдельно с продаж. Заявка не является подтверждением бронирования.
+      </p>
+      <button type="submit">
+       Отправить заявку
+       <span>
+        →
+       </span>
+      </button>
+      <p id="message" role="status">
+      </p>
+     </aside>
+    </form>
+   </section>
+  </main>
+  <footer>
+   АртТЕРАПИЯ.РФ · Дофамин здесь
+  </footer>
+  <script src="config.js">
+  </script>
+  <script src="site.js">
+  </script>
+ </body>
+</html>
