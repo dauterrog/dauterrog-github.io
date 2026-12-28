@@ -396,3 +396,9 @@ main {
     .tariff-grid .shelf { width: min(var(--w), 32%); }
     .tariff-grid h3 { font-size: 23px; }
 }
+
+/* Accessible consent and form spam trap */
+.form-trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.booking-fields .form-consent{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;margin:18px 0 8px;cursor:pointer}
+.booking-fields .form-consent input{width:18px;height:18px;flex-shrink:0;margin:3px 0 0;padding:0;accent-color:#454543}
+.booking-fields .form-privacy{font-size:12px;color:#625f59;line-height:1.5;margin:8px 0 0}
