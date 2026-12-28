@@ -22,28 +22,40 @@ function calc() {
     $('total').textContent=(t[0]==='single'?'от ':'')+(t[2]*Math.max(4,Number($('weeks').value)||4)).toLocaleString('ru-RU')+' ₽'
 }$('form').oninput=calc;
 calc();
-$('form').onsubmit=async e=> {
+$('form').onsubmit = async e => {
     e.preventDefault();
-    let f=e.target,b=f.querySelector('button[type=submit]');
-    if(!CONFIG.url||!CONFIG.key) {
-        $('message').textContent='Приём заявок ещё не подключён.';
-        return
-    }b.disabled=true;
-    try {
-        let d=Object.fromEntries(new FormData(f));
-        d.weeks=Number(d.weeks);
-        let r=await fetch(CONFIG.url+'/rest/v1/applications', {
-            method:'POST',headers: {
-                apikey:CONFIG.key,'Content-Type':'application/json'
-            },body:JSON.stringify(d)
-        });
-        if(!r.ok)throw Error();
-        $('message').textContent='Заявка отправлена!';
-        f.reset();
-        calc()
-    }catch {
-        $('message').textContent='Не удалось отправить заявку. Попробуйте позже.'
-    }finally {
-        b.disabled=false
+    const f=e.target, b=f.querySelector('button[type=submit]'), msg=$('message');
+    if(b.disabled) return;
+    if(!window.CONFIG?.url || !CONFIG.key) {
+        msg.textContent='Приём заявок ещё не подключён.';
+        return;
     }
+    const data=new FormData(f);
+    const d={name:String(data.get('name')||'').trim(),contact:String(data.get('contact')||'').trim(),
+        products:String(data.get('products')||'').trim(),tariff:String(data.get('tariff')||''),weeks:Number(data.get('weeks'))};
+    if(!d.name || !d.contact || !d.products || !tariffs.some(t=>t[0]===d.tariff)
+        || !Number.isInteger(d.weeks) || d.weeks<4 || d.weeks>520) {
+        msg.textContent='Заполните все поля и проверьте срок аренды.';
+        return;
+    }
+    b.disabled=true;
+    msg.textContent='Отправляем заявку…';
+    try {
+        const url=new URL(CONFIG.url);
+        if(url.protocol!=='https:') throw new Error('HTTPS required');
+        const r=await fetch(url.origin+'/rest/v1/applications', {
+            method:'POST',credentials:'omit',
+            headers:{apikey:CONFIG.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+            body:JSON.stringify(d)
+        });
+        if(!r.ok) {
+            msg.textContent='Не удалось сохранить заявку. Проверьте данные и попробуйте позже.';
+            return;
+        }
+        msg.textContent='Заявка отправлена! Мы свяжемся с вами.';
+        f.reset();
+        calc();
+    } catch {
+        msg.textContent='Нет подтверждения от сервера. Проверьте соединение и свяжитесь с магазином перед повторной отправкой.';
+    } finally { b.disabled=false; }
 };
