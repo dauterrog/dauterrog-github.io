@@ -22,10 +22,23 @@ function calc() {
     $('total').textContent=(t[0]==='single'?'от ':'')+(t[2]*Math.max(4,Number($('weeks').value)||4)).toLocaleString('ru-RU')+' ₽'
 }$('form').oninput=calc;
 calc();
+const testFields={name:'ТЕСТ — заявка',contact:'TEST-CONTACT',products:'Вымышленные изделия для проверки'};
+const localTest=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+if(window.CONFIG?.testMode){
+    const f=$('form');
+    for(const [name,value] of Object.entries(testFields)){
+        const field=f.elements.namedItem(name);
+        field.defaultValue=value;
+        field.value=value;
+        field.readOnly=true;
+    }
+    $('message').textContent=localTest?'Тестовый режим: передаются только вымышленные данные.':'Тестовая версия. Для отправки откройте сайт через локальный сервер.';
+    f.querySelector('button[type=submit]').disabled=!localTest;
+}
 $('form').onsubmit = async e => {
     e.preventDefault();
     const f=e.target, b=f.querySelector('button[type=submit]'), msg=$('message');
-    if(b.disabled) return;
+    if(b.disabled || (window.CONFIG?.testMode && !localTest)) return;
     if(!window.CONFIG?.url || !CONFIG.key) {
         msg.textContent='Приём заявок ещё не подключён.';
         return;
@@ -33,6 +46,7 @@ $('form').onsubmit = async e => {
     const data=new FormData(f);
     const d={name:String(data.get('name')||'').trim(),contact:String(data.get('contact')||'').trim(),
         products:String(data.get('products')||'').trim(),tariff:String(data.get('tariff')||''),weeks:Number(data.get('weeks'))};
+    if(window.CONFIG?.testMode) Object.assign(d,testFields);
     if(!d.name || !d.contact || !d.products || !tariffs.some(t=>t[0]===d.tariff)
         || !Number.isInteger(d.weeks) || d.weeks<4 || d.weeks>520) {
         msg.textContent='Заполните все поля и проверьте срок аренды.';
@@ -52,7 +66,7 @@ $('form').onsubmit = async e => {
             msg.textContent='Не удалось сохранить заявку. Проверьте данные и попробуйте позже.';
             return;
         }
-        msg.textContent='Заявка отправлена! Мы свяжемся с вами.';
+        msg.textContent=window.CONFIG?.testMode?'Тестовая заявка сохранена в Supabase.':'Заявка отправлена! Мы свяжемся с вами.';
         f.reset();
         calc();
     } catch {
