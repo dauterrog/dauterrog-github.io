@@ -2,11 +2,12 @@
 <html lang="ru">
  <head>
   <meta charset="utf-8"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pyuclcikqnprpiabisza.supabase.co; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <title>
    Аренда полок для мастеров и брендов — АртТЕРАПИЯ.РФ
   </title>
-  <link href="style.css?v=20261204-2" rel="stylesheet"/>
+  <link href="style.css?v=20261229-5" rel="stylesheet"/>
   <meta content="Аренда полок для handmade-изделий и локальных брендов в АртТЕРАПИИ: MINI от 200 ₽, STANDARD от 300 ₽ в неделю. От 4 недель, комиссия 15%. Оставьте заявку онлайн." name="description"/>
   <meta content="index, follow" name="robots"/>
   <link href="https://xn--80aaon8adboa9k.xn--p1ai/" rel="canonical"/>
@@ -206,7 +207,7 @@
       Выберите полку, рассчитайте стоимость и оставьте контакты для согласования аренды.
      </p>
     </div>
-    <form id="form">
+    <form id="form" method="post">
      <div class="booking-fields">
       <div class="step">
        <span>
@@ -254,7 +255,7 @@
       <div class="contact-grid">
        <label>
         Ваше имя
-        <input maxlength="120" name="name" placeholder="Как к вам обращаться" required=""/>
+        <input autocomplete="name" maxlength="120" name="name" placeholder="Как к вам обращаться" required=""/>
        </label>
        <label>
         Телефон или мессенджер
@@ -265,6 +266,9 @@
        Ваши товары
        <textarea maxlength="2000" name="products" placeholder="Что вы создаёте или продаёте?" required=""></textarea>
       </label>
+      <div class="form-trap" aria-hidden="true"><label>Оставьте поле пустым<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="form-consent"><input type="checkbox" name="consent" value="yes" required> <span>Я согласен(на) на обработку указанных данных для рассмотрения заявки и связи со мной.</span></label>
+      <p class="form-privacy">Имя, контакт и сведения о товарах сохраняются в базе Supabase (регион Германия) для работы с заявкой.</p>
      </div>
      <aside class="booking-summary">
       <small>
@@ -296,14 +300,14 @@
       <p class="summary-note">
        Комиссия 15% удерживается отдельно с продаж. Заявка не является подтверждением бронирования.
       </p>
-      <button type="submit">
+      <button type="submit" disabled>
        Отправить заявку
        <span>
         →
        </span>
       </button>
-      <p id="message" role="status">
-      </p>
+      <p id="message" role="status" aria-live="polite"></p>
+      <noscript>Для отправки заявки необходимо включить JavaScript.</noscript>
      </aside>
     </form>
    </section>
@@ -311,9 +315,9 @@
   <footer>
    АртТЕРАПИЯ.РФ · Дофамин здесь
   </footer>
-  <script src="config.js?v=3">
+  <script src="config.js?v=5">
   </script>
-  <script src="site.js?v=3">
+  <script src="site.js?v=5">
   </script>
  </body>
 </html>

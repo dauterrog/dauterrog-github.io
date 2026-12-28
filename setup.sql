@@ -8,7 +8,10 @@ create table if not exists public.applications (
   products text not null check(length(btrim(products)) between 1 and 2000 and length(products)<=2000),
   tariff text not null check(tariff in ('mini-main','mini-low','standard-main','standard-low','storage','single')),
   weeks integer not null check(weeks between 4 and 520),
-  status text not null default 'Новая' check(status in ('Новая','В работе','Подтверждена','Отклонена'))
+  status text not null default 'Новая' check(status in ('Новая','В работе','Подтверждена','Отклонена')),
+  consent_given boolean not null default false,
+  consent_at timestamptz default now(),
+  submission_id uuid not null default gen_random_uuid() constraint applications_submission_id_key unique
 );
 create table if not exists public.application_admins (
   user_id uuid primary key references auth.users(id) on delete cascade
@@ -18,13 +21,13 @@ alter table public.application_admins enable row level security;
 revoke all on public.applications, public.application_admins from public, anon, authenticated;
 revoke all on sequence public.applications_id_seq from public, anon, authenticated;
 grant usage on sequence public.applications_id_seq to anon;
-grant insert(name,contact,products,tariff,weeks) on public.applications to anon;
+grant insert(name,contact,products,tariff,weeks,consent_given,submission_id) on public.applications to anon;
 grant select, update(status) on public.applications to authenticated;
 grant select(user_id) on public.application_admins to authenticated;
 
 drop policy if exists submit on public.applications;
 create policy submit on public.applications for insert to anon
-  with check (status='Новая');
+  with check (status='Новая' and consent_given and consent_at is not null);
 drop policy if exists admin_self on public.application_admins;
 create policy admin_self on public.application_admins for select to authenticated
   using (user_id=(select auth.uid()));

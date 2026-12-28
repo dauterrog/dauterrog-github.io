@@ -81,8 +81,8 @@ function render(){
   for(const r of data.slice(page*pageSize,(page+1)*pageSize)){
     const tr=$('rows').insertRow();
     const date=new Date(r.created_at);
-    const dateText=Number.isNaN(date.getTime())?'—':date.toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
-    for(const v of [dateText+'\n№ '+r.id,r.name,r.contact,r.products,tariffs[r.tariff]??r.tariff,r.weeks]) tr.insertCell().textContent=String(v??'');
+    const dateText=Number.isNaN(date.getTime())?'—':date.toLocaleString('ru-RU');
+    for(const v of [dateText+'\n№ '+r.id,r.name,r.contact,r.products,tariffs[r.tariff]??r.tariff,r.weeks,r.consent_given?'Принято':'—']) tr.insertCell().textContent=String(v??'');
     const select=document.createElement('select');
     select.setAttribute('aria-label','Статус заявки № '+r.id);
     for(const status of statuses) select.add(new Option(status,status));
@@ -100,7 +100,7 @@ async function load(){
     const collected=[];
     let cursor=null;
     for(;;){
-      const params=new URLSearchParams({select:'id,created_at,name,contact,products,tariff,weeks,status',order:'id.desc',limit:String(batchSize)});
+      const params=new URLSearchParams({select:'id,created_at,name,contact,products,tariff,weeks,status,consent_given,consent_at',order:'id.desc',limit:String(batchSize)});
       if(cursor!==null) params.set('id','lt.'+cursor);
       const r=await api('/rest/v1/applications?'+params);
       if(!r.ok) throw new Error('Не удалось загрузить заявки. Проверьте права доступа.');
@@ -135,7 +135,7 @@ async function saveStatus(row,status){
 $('login').addEventListener('submit',async e=>{
   e.preventDefault();
   const b=e.target.querySelector('button[type=submit]');
-  if(b.disabled)return;
+  if(b.disabled||!secureAdmin)return;
   if(!window.CONFIG?.url||!CONFIG.key){notice('Приём заявок ещё не подключён к базе данных.',true);return;}
   b.disabled=true;notice('Выполняется вход…');
   const g=++generation;
@@ -172,10 +172,14 @@ function csvCell(value){
   return '"'+s.replaceAll('"','""')+'"';
 }
 $('export').addEventListener('click',()=>{
-  const header=['Номер','Дата (МСК)','Имя','Контакт','Товары','Тариф','Недель','Статус'];
-  const records=filtered().map(r=>[r.id,new Date(r.created_at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'}),r.name,r.contact,r.products,tariffs[r.tariff]??r.tariff,r.weeks,r.status]);
+  const header=['Номер','Дата (местное время)','Имя','Контакт','Товары','Тариф','Недель','Согласие (местное время)','Статус'];
+  const records=filtered().map(r=>[r.id,new Date(r.created_at).toLocaleString('ru-RU'),r.name,r.contact,r.products,tariffs[r.tariff]??r.tariff,r.weeks,r.consent_given&&r.consent_at?new Date(r.consent_at).toLocaleString('ru-RU'):'',r.status]);
   const csv='\uFEFF'+[header,...records].map(r=>r.map(csvCell).join(';')).join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   const link=document.createElement('a'); link.href=url; link.download='artterapiya-zayavki.csv'; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+
+const secureAdmin=location.protocol==='https:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+if(secureAdmin&&window.CONFIG?.url&&CONFIG.key){$('login-fields').disabled=false;}
+else{$('login-box').hidden=true;notice('Откройте защищённую HTTPS-версию административной панели.',true);}
